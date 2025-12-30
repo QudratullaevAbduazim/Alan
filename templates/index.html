@@ -4,228 +4,90 @@
 {% block title %}Home - Alan Kitchen Accessories{% endblock title %}
 
 {% block content %}
-<style>
-  /* 1. KATTA SLIDER DIZAYNI */
-  .main-home-slider .home-slider-item {
-    height: 600px;
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    align-items: center;
-    position: relative;
-  }
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
 
-  .slider-overlay {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 1;
-  }
+<main class="container my-5">
 
-  .slider-content-inner {
-    position: relative;
-    z-index: 2;
-    color: #fff;
-    padding-left: 50px;
-  }
-
-  /* 2. PREMIUM CARD VA NARXLAR */
-  .premium-card {
-    background: #fff;
-    border-radius: 15px;
-    border: 1px solid #f0f0f0;
-    transition: all 0.3s ease;
-    margin: 15px 5px;
-    position: relative;
-    height: 100%;
-  }
-
-  .premium-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 25px rgba(0,0,0,0.1);
-  }
-
-  .discount-badge {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    background: #ff5151;
-    color: white;
-    padding: 5px 12px;
-    border-radius: 30px;
-    font-weight: 800;
-    font-size: 14px;
-    z-index: 3;
-  }
-
-  .image-wrapper {
-    height: 250px;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .image-wrapper img {
-    max-height: 100%;
-    max-width: 100%;
-    object-fit: contain;
-  }
-
-  /* Narxlar stili - "so'm" bilan */
-  .price-wrapper {
-    margin-top: 10px;
-  }
-
-  .current-price {
-    color: #ff5151;
-    font-size: 20px;
-    font-weight: 900;
-  }
-
-  .old-price {
-    color: #999;
-    text-decoration: line-through;
-    font-size: 15px;
-    margin-left: 8px;
-    font-weight: 500;
-  }
-</style>
-
-<main class="main-content">
-  <section class="home-slider-area">
-    <div class="swiper-container main-home-slider">
-      <div class="swiper-wrapper">
-        {% for product in latest_products %}
-        <div class="swiper-slide">
-          <div class="home-slider-item" style="background-image: url('{{ product.image.url }}');">
-            <div class="slider-overlay"></div>
-            <div class="container">
-                <div class="slider-content-inner">
-                    <h1 style="font-size: 55px; font-weight: 900; text-transform: uppercase;">{{ product.name }}</h1>
-                    <div class="price-wrapper" style="margin-bottom: 20px;">
-                        {% if product.discount_price %}
-                            <span class="current-price" style="color: #fff; font-size: 35px;">{{ product.discount_price }} so'm</span>
-                            <span class="old-price" style="color: #ccc; font-size: 20px;">{{ product.price }} so'm</span>
-                        {% else %}
-                            <span class="current-price" style="color: #fff; font-size: 35px;">{{ product.price }} so'm</span>
-                        {% endif %}
-                    </div>
-                    <a href="{% url 'product_detail' product.pk %}" class="btn" style="background: #ff5151; color: #fff; padding: 15px 40px; border-radius: 50px; font-weight: bold; display: inline-block;">SOTIB OLISH</a>
-                </div>
-            </div>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-      <div class="swiper-pagination"></div>
+  <!-- Categories -->
+  <div class="mb-4 text-center">
+    <h2 class="fw-bold mb-3">Kategoriyalar</h2>
+    <div class="d-flex justify-content-center flex-wrap gap-2">
+      <a href="{% url 'index' %}" class="btn {% if not selected_category %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill">Barchasi</a>
+      {% for category in categories %}
+        <a href="?category={{ category.id }}" class="btn {% if selected_category == category.id %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill">
+          {{ category.name }}
+        </a>
+      {% endfor %}
     </div>
-  </section>
+  </div>
 
-  <section class="product-area" style="padding: 80px 0;">
-    <div class="container">
-      <div class="section-title text-center">
-        <h2 style="font-size: 36px; font-weight: 800;">Yangi Mahsulotlar</h2>
-      </div>
-      <div class="swiper-container latest-swiper">
-        <div class="swiper-wrapper">
-          {% for product in latest_products %}
-          <div class="swiper-slide">
-            <div class="premium-card text-center">
+  <!-- Hero Slider (Latest Products) -->
+  <div id="heroCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      {% for product in latest_products %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <div class="d-flex align-items-center justify-content-center position-relative" style="height:500px; background-image: url('{{ product.image.url }}'); background-size: cover; background-position: center;">
+          <div class="position-absolute w-100 h-100" style="background: rgba(0,0,0,0.4);"></div>
+          <div class="text-center text-white position-relative">
+            <h1 class="display-4 fw-bold text-uppercase">{{ product.name }}</h1>
+            <p class="fs-3">
               {% if product.discount_price %}
-                <div class="discount-badge">CHEGIRMA</div>
+                <span class="text-danger fw-bold">{{ product.discount_price }} so'm</span>
+                <span class="text-light text-decoration-line-through">{{ product.price }} so'm</span>
+              {% else %}
+                <span class="fw-bold">{{ product.price }} so'm</span>
               {% endif %}
-
-              <div class="image-wrapper">
-                <a href="{% url 'product_detail' product.pk %}">
-                  <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                </a>
-              </div>
-              <div style="padding: 20px;">
-                <h4 style="font-weight: 700; min-height: 50px;">{{ product.name }}</h4>
-                <div class="price-wrapper">
-                  {% if product.discount_price %}
-                    <span class="current-price">{{ product.discount_price }} so'm</span>
-                    <span class="old-price">{{ product.price }} so'm</span>
-                  {% else %}
-                    <span class="current-price">{{ product.price }} so'm</span>
-                  {% endif %}
-                </div>
-              </div>
-            </div>
+            </p>
+            <a href="{% url 'product_detail' product.pk %}" class="btn btn-danger btn-lg rounded-pill">Sotib Olish</a>
           </div>
-          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+
+  <!-- Products (Filtered or All) -->
+  <h2 class="mb-4 text-center fw-bold">
+    {% if selected_category_name %}
+      {{ selected_category_name }} mahsulotlari
+    {% else %}
+      Barcha Mahsulotlar
+    {% endif %}
+  </h2>
+  <div class="row row-cols-1 row-cols-md-4 g-4">
+    {% for product in all_products %}
+    <div class="col">
+      <div class="card h-100 shadow-sm position-relative">
+        {% if product.discount_price %}
+          <span class="badge bg-danger position-absolute m-2">Chegirma</span>
+        {% endif %}
+        <img src="{{ product.image.url }}" class="card-img-top p-3" alt="{{ product.name }}" style="height:200px; object-fit: contain;">
+        <div class="card-body text-center">
+          <h5 class="card-title fw-bold">{{ product.name }}</h5>
+          <p class="card-text">
+            {% if product.discount_price %}
+              <span class="text-danger fw-bold">{{ product.discount_price }} so'm</span>
+              <span class="text-muted text-decoration-line-through">{{ product.price }} so'm</span>
+            {% else %}
+              <span class="fw-bold">{{ product.price }} so'm</span>
+            {% endif %}
+          </p>
+          <a href="{% url 'product_detail' product.pk %}" class="btn btn-danger rounded-pill">Sotib Olish</a>
         </div>
       </div>
     </div>
-  </section>
+    {% empty %}
+      <p class="text-center text-muted">Bu kategoriya uchun mahsulotlar mavjud emas.</p>
+    {% endfor %}
+  </div>
 
-  <section class="product-area" style="padding: 80px 0; background: #fbfbfb;">
-    <div class="container">
-      <div class="section-title text-center">
-        <h2 style="font-size: 36px; font-weight: 800;">Barcha Mahsulotlar</h2>
-      </div>
-      <div class="swiper-container all-products-swiper">
-        <div class="swiper-wrapper">
-          {% for product in all_products %}
-          <div class="swiper-slide">
-            <div class="premium-card text-center">
-              {% if product.discount_price %}
-                <div class="discount-badge">SALE</div>
-              {% endif %}
-
-              <div class="image-wrapper">
-                <a href="{% url 'product_detail' product.pk %}">
-                  <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                </a>
-              </div>
-              <div style="padding: 20px;">
-                <h4 style="font-weight: 600; min-height: 50px;">{{ product.name }}</h4>
-                <div class="price-wrapper">
-                  {% if product.discount_price %}
-                    <span class="current-price">{{ product.discount_price }} so'm</span>
-                    <span class="old-price">{{ product.price }} so'm</span>
-                  {% else %}
-                    <span class="current-price" style="color: #333;">{{ product.price }} so'm</span>
-                  {% endif %}
-                </div>
-              </div>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-        <div class="swiper-button-next" style="color: #000;"></div>
-        <div class="swiper-button-prev" style="color: #000;"></div>
-      </div>
-    </div>
-  </section>
 </main>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    new Swiper('.main-home-slider', {
-      loop: true,
-      speed: 1200,
-      effect: 'fade',
-      autoplay: { delay: 4000 },
-      pagination: { el: '.swiper-pagination', clickable: true }
-    });
-
-    new Swiper('.latest-swiper', {
-      slidesPerView: 4,
-      spaceBetween: 25,
-      loop: true,
-      autoplay: { delay: 3000 },
-      breakpoints: { 320: { slidesPerView: 1 }, 768: { slidesPerView: 2 }, 1024: { slidesPerView: 4 } }
-    });
-
-    new Swiper('.all-products-swiper', {
-      slidesPerView: 4,
-      spaceBetween: 25,
-      loop: true,
-      navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-      breakpoints: { 320: { slidesPerView: 1 }, 768: { slidesPerView: 2 }, 1024: { slidesPerView: 4 } }
-    });
-  });
-</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
 {% endblock content %}

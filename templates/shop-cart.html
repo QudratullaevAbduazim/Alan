@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Shopping Cart – Alan Kitchen Accessories{% endblock title %}
+
+{% block content %}
+<main class="main-content site-wrapper-reveal">
+
+  <!-- Page Title -->
+  <section class="page-title-area" style="background-image: url('{% static "assets/img/photos/bg-page-title.webp" %}'); padding: 100px 0; background-size: cover; background-position: center;">
+    <div class="container text-center text-white">
+      <h2 class="display-5 fw-bold">YOUR SHOPPING CART</h2>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb justify-content-center">
+          <li class="breadcrumb-item"><a href="{% url 'index' %}" class="text-white">Home</a></li>
+          <li class="breadcrumb-item active text-white" aria-current="page">Shopping Cart</li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Cart Table -->
+  <section class="cart-page-area py-5">
+    <div class="container">
+      {% if cart_items %}
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle text-center">
+          <thead class="table-light">
+            <tr>
+              <th>Image</th>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr data-item-id="{{ item.id }}">
+              <td>
+                {% if item.product.image %}
+                  <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="height:80px;">
+                {% else %}
+                  <img src="{% static 'assets/img/default-product.png' %}" alt="No Image" style="height:80px;">
+                {% endif %}
+              </td>
+              <td>{{ item.product.name }}</td>
+              <td class="product-price" data-price="{{ item.product.price }}">{{ item.product.price|floatformat:2 }} so'm</td>
+              <td>
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="form-control quantity-input" style="width:80px; display:inline-block;">
+              </td>
+              <td class="item-total">{{ item.product.price|floatformat:2|add:"0"|floatformat:2 }} so'm</td>
+              <td>
+                <a href="{% url 'remove_cart_item' item.id %}" class="btn btn-sm btn-danger">×</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cart Totals -->
+      <div class="row mt-4">
+        <div class="col-md-6">
+          <a href="{% url 'index' %}" class="btn btn-outline-secondary">Continue Shopping</a>
+          <a href="{% url 'clear_cart' %}" class="btn btn-outline-danger">Clear Cart</a>
+        </div>
+        <div class="col-md-6 text-end">
+          <h4>Total: <span id="cart-total" class="fw-bold">{{ total|floatformat:2 }} so'm</span></h4>
+          <a href="#" class="btn btn-danger btn-lg">Proceed to Checkout</a>
+        </div>
+      </div>
+
+      {% else %}
+      <div class="alert alert-info text-center">
+        Your cart is empty. <a href="{% url 'index' %}">Go shopping</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+</main>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const quantityInputs = document.querySelectorAll('.quantity-input');
+
+  function updateCartTotal() {
+    let cartTotal = 0;
+    document.querySelectorAll('tbody tr').forEach(function(row) {
+      const price = parseFloat(row.querySelector('.product-price').dataset.price);
+      const quantity = parseInt(row.querySelector('.quantity-input').value);
+      const totalCell = row.querySelector('.item-total');
+      const total = price * quantity;
+      totalCell.textContent = total.toLocaleString('en-US', {minimumFractionDigits: 2}) + " so'm";
+      cartTotal += total;
+    });
+    document.getElementById('cart-total').textContent = cartTotal.toLocaleString('en-US', {minimumFractionDigits: 2}) + " so'm";
+  }
+
+  quantityInputs.forEach(function(input) {
+    input.addEventListener('input', updateCartTotal);
+  });
+
+  // Initialize on page load
+  updateCartTotal();
+});
+</script>
+{% endblock scripts %}
+{% endblock content %}

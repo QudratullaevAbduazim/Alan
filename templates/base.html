@@ -40,6 +40,7 @@
       </div>
     </div>
   </div>
+
   <header class="header-area header-default sticky-header">
     <div class="container">
       <div class="row align-items-center">
@@ -55,24 +56,53 @@
             <div class="header-navigation-area">
               <ul class="main-menu nav justify-content-center">
                 <li class="has-submenu active"><a href="/">Home</a></li>
-                <li class="has-submenu full-width"><a href="{% url 'shop_list' %}">Shop</a>
-                  </li>
+                <li class="has-submenu full-width"><a href="{% url 'shop_list' %}">Shop</a></li>
                 <li><a href="{% url 'about' %}">About</a></li>
                 <li><a href="{% url 'contact' %}">Contact</a></li>
               </ul>
             </div>
 
-            <div class="header-action-area">
+            <div class="header-action-area d-flex align-items-center">
+              <!-- Cart -->
               <div class="header-action-cart">
-                <a class="cart-icon" href="/cart/">
-                  <span class="cart-count">2</span>
+                <a class="cart-icon" href="{% url 'cart' %}">
+                  {% if request.user.is_authenticated %}
+                    <span class="cart-count">
+                      {% with request.user.cart.items.count as count %}
+                        {{ count }}
+                      {% endwith %}
+                    </span>
+                  {% else %}
+                    <span class="cart-count">0</span>
+                  {% endif %}
                   <i class="ti-shopping-cart"></i>
                 </a>
               </div>
-              <button class="btn-menu d-lg-none">
+
+              <!-- Profile / Login -->
+              {% if request.user.is_authenticated %}
+                <div class="header-action-profile ms-3">
+                  <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">
+                    Profile
+                  </a>
+                  <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm ms-2">
+                    Logout
+                  </a>
+                </div>
+              {% else %}
+                <div class="header-action-login ms-3">
+                  <a href="{% url 'login' %}" class="btn btn-outline-success btn-sm">
+                    Login
+                  </a>
+                </div>
+              {% endif %}
+
+              <!-- Mobile menu button -->
+              <button class="btn-menu d-lg-none ms-3">
                 <span></span><span></span><span></span>
               </button>
             </div>
+
           </div>
         </div>
       </div>
@@ -96,7 +126,7 @@
               </div>
             </div>
           </div>
-          </div>
+        </div>
       </div>
     </div>
     <div class="footer-bottom">
